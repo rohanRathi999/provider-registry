@@ -17,7 +17,7 @@ def _run_migrations() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     with ProcessPoolExecutor(max_workers=1) as pool:
         await loop.run_in_executor(pool, _run_migrations)
     yield
