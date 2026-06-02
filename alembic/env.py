@@ -29,14 +29,14 @@ def run_migrations_offline() -> None:
 async def run_async_migrations() -> None:
     engine = create_async_engine(settings.database_url)
     async with engine.begin() as conn:
-        await conn.run_sync(
-            lambda conn: context.configure(
-                connection=conn, target_metadata=target_metadata
-            )
-        )
-        async with engine.begin() as conn:
-            await conn.run_sync(lambda conn: context.run_migrations())
+        await conn.run_sync(do_run_migrations)
     await engine.dispose()
+
+
+def do_run_migrations(conn) -> None:
+    context.configure(connection=conn, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
 
 
 def run_migrations_online() -> None:
